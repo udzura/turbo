@@ -44,6 +44,7 @@ export class FrameController {
     this.linkInterceptor = new LinkInterceptor(this, this.element)
     this.restorationIdentifier = uuid()
     this.formSubmitObserver = new FormSubmitObserver(this, this.element)
+    this.fetchTimeout = this.element.getAttribute("data-turbo-fetch-timeout")
   }
 
   // Frame delegate
@@ -326,6 +327,12 @@ export class FrameController {
 
     this.#currentFetchRequest?.cancel()
     this.#currentFetchRequest = request
+
+    if (this.fetchTimeout) {
+      setTimeout(() => {
+        this.#currentFetchRequest?.cancel()
+      }, parseInt(this.fetchTimeout))
+    }
 
     return new Promise((resolve) => {
       this.#resolveVisitPromise = () => {
